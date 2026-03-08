@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Race Shed Fantasy</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <div class="badges">
+          <span class="badge red">🏁 Race Shed Fantasy V7</span>
+          <span class="badge dark"><span class="bars"></span> Cup Series Style Broadcast</span>
+        </div>
+        <h1>RACE SHED <span>FANTASY</span></h1>
+        <p class="subtitle">Broadcast dashboard wired to your weekly commissioner Excel workflow.</p>
+        <div id="mode-badge" class="badge gold">Phoenix Race Day Broadcast</div>
+      </div>
+      <div class="actions" id="commissioner-actions">
+        <input id="file-input" type="file" accept=".xlsx,.xls" hidden />
+        <button id="upload-btn" class="btn secondary">Upload Excel Workbook</button>
+        <button id="tv-btn" class="btn primary">Enter TV Mode</button>
+      </div>
+      <div class="actions" id="public-actions" hidden>
+        <button id="tv-btn-public" class="btn primary">Enter TV Mode</button>
+      </div>
+    </header>
+
+    <section id="public-banner" class="public-banner" hidden>
+      Public viewer mode is on. Players can view the board, picks, pots, and results, but they cannot edit anything.
+    </section>
+
+    <section class="hero">
+      <div class="hero-left">
+        <div class="logo-box">
+          <div class="logo-bars"></div>
+          <div>
+            <div class="micro">Race Shed Network</div>
+            <div class="logo-title">Cup Weekend Live</div>
+          </div>
+        </div>
+        <div class="series-box">
+          <div class="micro">Series</div>
+          <div class="big">Cup</div>
+        </div>
+      </div>
+      <div class="hero-center">
+        <div class="micro redtext">Race Shed Fantasy Network</div>
+        <div class="hero-title"><span id="race-name-hero">Phoenix</span> Weekend Live Board</div>
+        <div class="hero-sub">Weekly pot, stage action, trophy pressure, and garage-TV glory.</div>
+      </div>
+      <div class="hero-right">
+        <div class="micro goldtext">Leader</div>
+        <div class="big goldtext" id="season-leader-hero">Meg</div>
+      </div>
+    </section>
+
+    <section id="commissioner-panel" class="grid commissioner-grid">
+      <div class="card">
+        <h2>Commissioner Control</h2>
+        <div class="muted-box">
+          Update your commissioner Excel workbook first, then upload that workbook here. Players stay in viewer mode unless you unlock commissioner controls with your password on this device.
+        </div>
+        <div class="unlock-row">
+          <input id="pin-input" class="input" type="password" placeholder="Commissioner password" />
+          <button id="unlock-btn" class="btn primary">Unlock</button>
+          <button id="lock-btn" class="btn secondary">Lock</button>
+        </div>
+        <div id="pin-error" class="error"></div>
+        <div id="status-box" class="status-box">
+          <strong>Viewer mode active.</strong>
+          <div id="status-text">Upload your weekly Excel workbook to refresh the TV board.</div>
+        </div>
+
+        <label class="label">Current Race</label>
+        <input id="race-input" class="input" value="Phoenix" disabled />
+
+        <h3>Leaderboard Data</h3>
+        <div id="leaderboard-editor"></div>
+
+        <h3>Pick Board</h3>
+        <div id="pick-editor"></div>
+      </div>
+
+      <div class="card">
+        <h2>Broadcast Extras</h2>
+        <label class="label">Most Popular Pick</label>
+        <input id="popular-input" class="input" value="#97 / #20 / #11" disabled />
+        <label class="label">Worst Pick</label>
+        <input id="worst-input" class="input" value="#19" disabled />
+        <label class="label">Weekly Winner</label>
+        <input id="winner-input" class="input" value="Meg" disabled />
+
+        <div class="two-col">
+          <div>
+            <label class="label">Race Pot</label>
+            <input id="racepot-input" class="input" type="number" value="20" disabled />
+          </div>
+          <div>
+            <label class="label">Stage Pot</label>
+            <input id="stagepot-input" class="input" type="number" value="8" disabled />
+          </div>
+        </div>
+
+        <label class="label">Stage 1 Winner</label>
+        <input id="stage1-input" class="input" value="—" disabled />
+        <label class="label">Stage 2 Winner</label>
+        <input id="stage2-input" class="input" value="—" disabled />
+        <label class="label">Trophy Holder</label>
+        <input id="trophy-input" class="input" value="Meg" disabled />
+
+        <div class="muted-box">Best on the garage TV: click <strong>Enter TV Mode</strong>, then go full screen with <strong>F11</strong>.</div>
+      </div>
+    </section>
+
+    <section class="stat-grid">
+      <div class="card stat-card">
+        <div class="stat-label">💰 Race Pot</div>
+        <div class="stat-value green" id="race-pot-display">$20</div>
+        <div class="stat-sub">Weekly winner takes the main race pot.</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">🟨 Stage Bets</div>
+        <div class="stat-value yellow" id="stage-pot-display">$8</div>
+        <div class="stat-sub">Per stage side pot. Winners: S1 <span id="stage1-display">—</span> · S2 <span id="stage2-display">—</span></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">🏆 Trophy Holder</div>
+        <div class="stat-value red" id="trophy-display">Meg</div>
+        <div class="stat-sub">Current Race Shed Fantasy bragging-rights champion.</div>
+      </div>
+    </section>
+
+    <section class="ticker">
+      <div class="ticker-line">
+        <span class="redtext">Ticker</span>
+        <span>Race Pot <span id="ticker-race-pot">$20</span></span>
+        <span>•</span>
+        <span>Stage Pot <span id="ticker-stage-pot">$8</span></span>
+        <span>•</span>
+        <span>Weekly Leader <span id="ticker-weekly">Meg</span></span>
+        <span>•</span>
+        <span>Trophy Holder <span id="ticker-trophy">Meg</span></span>
+      </div>
+      <div class="ticker-bars"></div>
+    </section>
+
+    <section class="grid main-grid">
+      <div class="card leaderboard-card">
+        <div class="leader-top">
+          <div class="micro redtext">Broadcast Leaderboard</div>
+          <div class="badge dark">Stock-Car Style</div>
+        </div>
+        <div class="big-title">RACE SHED <span>FANTASY</span></div>
+        <div class="badge red">Live Fantasy Standings</div>
+        <div class="chips">
+          <span class="chip">Phoenix Raceway</span>
+          <span class="chip">Race Shed TV</span>
+          <span class="chip">Fantasy Live</span>
+        </div>
+        <div class="race-title" id="race-name-main">Phoenix</div>
+        <div id="leaderboard-list"></div>
+      </div>
+
+      <div class="side-column">
+        <div class="card">
+          <h2>Pick Board</h2>
+          <div id="pick-board"></div>
+        </div>
+        <div class="card">
+          <h2>Race Summary</h2>
+          <div class="summary-list">
+            <div class="summary-item"><div class="summary-label">Season Leader</div><div class="summary-value" id="summary-season-leader">Meg</div></div>
+            <div class="summary-item"><div class="summary-label">Weekly Winner</div><div class="summary-value green" id="summary-weekly-winner">Meg</div></div>
+            <div class="summary-item"><div class="summary-label">Stage 1 Winner</div><div class="summary-value yellow" id="summary-stage1">—</div></div>
+            <div class="summary-item"><div class="summary-label">Stage 2 Winner</div><div class="summary-value yellow" id="summary-stage2">—</div></div>
+            <div class="summary-item"><div class="summary-label">Most Popular Pick</div><div class="summary-value yellow" id="summary-popular">#97 / #20 / #11</div></div>
+            <div class="summary-item"><div class="summary-label">Worst Pick</div><div class="summary-value red" id="summary-worst">#19</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
